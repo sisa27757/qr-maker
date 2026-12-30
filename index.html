@@ -4,6 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>QR 만들기</title>
+    <script>
+      /* ONE store H5 SDK v1.2.0 (원스토어 등록 대비, 없어도 동작) */
+      (function () {
+        var resolveReady;
+        var bridge = {
+          sdk: null,
+          initialized: false,
+          gameReady: new Promise(function (r) {
+            resolveReady = r;
+          }),
+          markGameReady: function () {
+            resolveReady();
+          },
+        };
+        window.__onestoreBridge = bridge;
+        setTimeout(function () {
+          resolveReady();
+        }, 30000);
+        import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js")
+          .then(function (mod) {
+            var sdk = mod.createSDK();
+            bridge.sdk = sdk;
+            sdk.on("pause", function () {});
+            sdk.on("resume", function () {});
+            sdk.on("exit", function () {});
+            if (sdk.onBackPressed)
+              sdk.onBackPressed(function () {
+                return false;
+              });
+            return sdk.initializeAsync().then(function (info) {
+              if (info && info.err) return;
+              bridge.initialized = true;
+              sdk.setLoadingProgress(50);
+              return bridge.gameReady.then(function () {
+                sdk.setLoadingProgress(100);
+                return sdk.startGameAsync().catch(function () {});
+              });
+            });
+          })
+          .catch(function () {});
+      })();
+    </script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em}
