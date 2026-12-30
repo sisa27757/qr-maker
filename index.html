@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>QR 만들기</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.02em}
+body{background:#eef0f3;color:#191919;display:flex;justify-content:center}
+#app{width:100%;max-width:520px;min-height:100dvh;padding:0 18px 24px;display:flex;flex-direction:column;gap:14px;background:#fff}
+h1{font-size:19px;margin:0;font-weight:800;display:flex;align-items:center;gap:9px;padding:18px 0 4px}
+h1::before{content:"▦";display:flex;align-items:center;justify-content:center;width:34px;height:34px;background:#191919;color:#fff;border-radius:10px;font-size:19px}
+.note{color:#8a919c;font-size:13.5px;line-height:1.55}
+label{font-size:12.5px;color:#8a919c;font-weight:700}
+input{width:100%;background:#fff;color:#191919;border:1.5px solid #e2e5ea;border-radius:13px;padding:14px;font-size:16px;outline:none;font-family:inherit;margin-top:6px}
+input:focus{border-color:#191919}
+.tabs{display:flex;background:#f0f1f4;border-radius:13px;padding:4px;gap:4px}
+.tabs button{flex:1;background:none;border:0;color:#7c8492;font-size:14px;font-weight:600;padding:10px 2px;border-radius:10px;font-family:inherit;cursor:pointer}
+.tabs button.on{background:#fff;color:#191919;font-weight:800;box-shadow:0 1px 5px rgba(0,0,0,.1)}
+button.main{border:0;border-radius:14px;padding:16px;font-size:16.5px;font-weight:800;background:#191919;color:#fff;font-family:inherit;cursor:pointer;margin-top:2px}
+button.sub{border:1.5px solid #e2e5ea;border-radius:14px;padding:14px;font-size:15px;font-weight:700;background:#fff;color:#191919;font-family:inherit;cursor:pointer}
+#qrBox{border:2px dashed #d7dbe1;border-radius:20px;background:#fbfbfc}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+<h1>QR 만들기</h1>
+<div class="note">만든 QR을 폰 카메라로 찍으면 바로 열려요. 와이파이 QR은 손님에게 보여주면 바로 연결돼요.</div>
+<div class="tabs">
+  <button data-t="link" class="on">주소·글자</button>
+  <button data-t="wifi">와이파이</button>
+  <button data-t="tel">전화번호</button>
+</div>
+<div id="pane-link">
+  <label>주소나 글자</label>
+  <input id="linkInput" placeholder="https://example.com">
+</div>
+<div id="pane-wifi" style="display:none">
+  <label>와이파이 이름</label>
+  <input id="wifiName" placeholder="우리집 와이파이">
+  <label style="display:block;margin-top:10px">비밀번호</label>
+  <input id="wifiPw" placeholder="비밀번호">
+</div>
+<div id="pane-tel" style="display:none">
+  <label>전화번호</label>
+  <input id="telInput" placeholder="010-1234-5678" inputmode="tel">
+</div>
+<button class="main" id="makeBtn">QR 만들기</button>
+<div id="qrBox" style="display:flex;justify-content:center;padding:18px;background:#f7f8fa;border-radius:16px;min-height:200px;align-items:center;color:#9aa0a6">여기에 QR이 나와요</div>
+<button class="sub" id="saveBtn" style="display:none">QR 이미지 저장</button>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+var mode="link";
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll(".tabs button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");mode=b.dataset.t;
+    ["link","wifi","tel"].forEach(function(t){
+      document.getElementById("pane-"+t).style.display=t===mode?"block":"none";
+    });
+  };
+});
+function value(){
+  if(mode==="wifi"){
+    var n=document.getElementById("wifiName").value.trim();
+    var p=document.getElementById("wifiPw").value;
+    return n?"WIFI:T:WPA;S:"+n+";P:"+p+";;":"";
+  }
+  if(mode==="tel"){
+    var t=document.getElementById("telInput").value.trim();
+    return t?"tel:"+t.replace(/[^0-9+]/g,""):"";
+  }
+  return document.getElementById("linkInput").value.trim();
+}
+document.getElementById("makeBtn").onclick=function(){
+  var v=value(),box=document.getElementById("qrBox");
+  if(!v){box.textContent="먼저 내용을 입력해 주세요";return}
+  box.innerHTML="";
+  new QRCode(box,{text:v,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById("saveBtn").style.display="block";
+};
+document.getElementById("saveBtn").onclick=function(){
+  var img=document.querySelector("#qrBox img"),cv=document.querySelector("#qrBox canvas");
+  var a=document.createElement("a");
+  a.href=cv?cv.toDataURL("image/png"):(img?img.src:"");
+  a.download="qr.png";a.click();
+};
+</script>
+
+</div>
+</body>
+</html>
