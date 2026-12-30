@@ -21,7 +21,7 @@
         window.__onestoreBridge = bridge;
         setTimeout(function () {
           resolveReady();
-        }, 30000);
+        }, 3000);
         import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js")
           .then(function (mod) {
             var sdk = mod.createSDK();
@@ -133,5 +133,5 @@ document.getElementById("saveBtn").onclick=function(){
 </script>
 
 </div>
-</body>
+<script>if(window.__onestoreBridge)window.__onestoreBridge.markGameReady();</script></body>
 </html>
